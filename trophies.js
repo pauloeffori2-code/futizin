@@ -19,10 +19,7 @@ const WT_TROPHY_ASSETS=[
       "Brasileirão Série A",
       "Serie A Brasil"
     ],
-    "model": "5a2955df0be44360ae93c4c015f3b4f5",
-    "artist": "Gavinho.yuri",
-    "source": "https://sketchfab.com/3d-models/trofeu-brasileirao-5a2955df0be44360ae93c4c015f3b4f5",
-    "license": "CC BY"
+     "note": "Modelo aguardando confirmação da fonte e licença."
   },
   {
     "name": "CONMEBOL Libertadores",
