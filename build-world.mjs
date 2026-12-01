@@ -55,6 +55,27 @@ try{
  report={...report,clubs:out.clubs.length,players:out.players.length,leagues:new Set(out.clubs.map(c=>c.country+'|'+c.league)).size,coverage:allCoverage,extraCompetitionsChecked:extraReport.length,clubBadgeMappings:badgeCount};
 }catch(e){report.extraImport='not completed: '+String(e.message).slice(0,300)}
 }catch(e){report.worldImport='failed: '+String(e.message).slice(0,400)}
+
+const checkHtml=await fs.readFile('index.html','utf8'),checkJs=checkHtml.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/)[1];
+const moduleNames=['generations.js','trophies.js','coverage.js','game-ui.js','career-modes.js','onboarding.js'];
+const moduleCodes=await Promise.all(moduleNames.map(f=>fs.readFile(f,'utf8')));
+const testCode=checkJs+'\nrender=()=>{};save=()=>{};notify=()=>{};\n'+moduleCodes.join('\n')+`
+base=validBase(seed);
+const keys=[...new Set(base.clubs.map(leagueKey))];
+for(const key of keys){if(base.clubs.filter(c=>leagueKey(c)===key).length<3)continue;const offers=wtCareer.initialOffers(base.clubs,key);if(offers.length!==3||new Set(offers.map(c=>c.id)).size!==3||offers.some(c=>leagueKey(c)!==key))throw Error('Invalid RNG '+key);}
+const key=keys.find(k=>k.startsWith('Brasil|'))||keys[0],offer=wtCareer.initialOffers(base.clubs,key)[0];
+if(!offer||!wtCareer.begin('professional',offer.id,0,key))throw Error('Career creation failed');
+if(wt8Integrity(S).errors.length)throw Error('Career integrity '+wt8Integrity(S).errors.slice(0,3).join('; '));
+const before=S.round;quick();if(S.round!==before+1||S.match||wt8Integrity(S).errors.length)throw Error('Round integrity');
+return {snapshot:S,report:{rngLeagues:keys.length,createdClub:team().name,realPlayers:S.players.filter(p=>!p.generated).length,generatedPlayers:S.players.filter(p=>p.generated).length,round:S.round,integrityErrors:0}};
+`;
+const mem=new Map(),test=new Function('localStorage','document','structuredClone','window','seed',testCode)({getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)},{getElementById:()=>null},structuredClone,{},out);
+const cloudCode=await fs.readFile('cloud-ui.js','utf8'),codecCode=cloudCode.slice(0,cloudCode.indexOf('function mountCloudUI'));
+const codec=new Function(codecCode+'\nreturn {pack:wtPackSave,unpack:wtUnpackSave}')();
+const packed=await codec.pack(test.snapshot),restored=await codec.unpack(packed);
+if(JSON.stringify(restored)!==JSON.stringify(test.snapshot))throw Error('Cloud gzip round-trip mismatch');
+report.validation={...test.report,rawBytes:Buffer.byteLength(JSON.stringify(test.snapshot)),cloudBytes:Buffer.byteLength(JSON.stringify(packed)),cloudRoundtrip:true};
+
 await fs.writeFile('dist/world-seed.json',JSON.stringify(out));
 await fs.writeFile('dist/world-coverage-report.json',JSON.stringify(report,null,2));
 console.log('WORLDTOUCH_DATA_REPORT',JSON.stringify({clubs:out.clubs.length,players:out.players.length,leagues:new Set(out.clubs.map(c=>c.country+'|'+c.league)).size,worldImport:report.worldImport}));
