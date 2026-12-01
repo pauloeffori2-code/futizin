@@ -1,3 +1,21 @@
+// Large-world saves remain private in the existing slot; legacy raw saves remain readable.
+async function wtPackSave(snapshot){
+ const raw=JSON.stringify(snapshot);
+ if(new Blob([raw]).size>128000000)throw Error('Carreira excede o limite local de exportação em nuvem.');
+ if(typeof CompressionStream==='undefined'){if(new Blob([raw]).size>9000000)throw Error('Navegador sem compactação de saves grandes. Exporte localmente.');return snapshot}
+ const compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ let str='';for(let i=0;i<compressed.length;i+=16384)str+=String.fromCharCode(...compressed.subarray(i,i+16384));
+ const packed={codec:'wt-gzip-base64-v1',data:btoa(str)};
+ if(new Blob([JSON.stringify(packed)]).size>9000000)throw Error('Save compactado maior que o limite de nuvem. Exporte localmente.');
+ return packed;
+}
+async function wtUnpackSave(packed){
+ if(!packed||packed.codec!=='wt-gzip-base64-v1')return packed;
+ if(typeof packed.data!=='string'||packed.data.length>9000000||typeof DecompressionStream==='undefined')throw Error('Save compactado incompatível com o navegador.');
+ const bytes=Uint8Array.from(atob(packed.data),c=>c.charCodeAt(0));
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(),decoder=new TextDecoder('utf-8',{fatal:true});let size=0,parts=[];
+ try{while(true){let {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>128000000)throw Error('Save descompactado acima do limite.');parts.push(decoder.decode(value,{stream:true}));}parts.push(decoder.decode());return JSON.parse(parts.join(''))}catch(e){await reader.cancel().catch(()=>{});throw e}finally{reader.releaseLock()}
+}
 /* WORLDTOUCH cloud preview; no persistent tokens. */
 function mountCloudUI(client){
  const shell=document.createElement('div');shell.id='wt-cloud-shell';
@@ -39,8 +57,8 @@ function mountCloudUI(client){
  get('signup').onclick=()=>{if(!get('auth').reportValidity())return;const email=get('email').value.trim(),pass=get('pass').value;if(pass.length<8){status('Escolha uma senha com pelo menos 8 caracteres.');return}get('pass').value='';run(async()=>{rows=[];const account=await client.signup(email,pass,'https://worldtouch.vercel.app/');if(account){await refresh();status('Conta conectada.')}else status('Cadastro solicitado. Confira seu e-mail e confirme a conta, se necessário; depois volte e entre.')})};
  get('logout').onclick=()=>run(async()=>{rows=[];try{await client.logout();status('Sessão encerrada.')}catch{status('Sessão encerrada neste dispositivo; não foi possível revogar a sessão remota.') }});
  get('refresh').onclick=()=>run(async()=>{await refresh();status('Slots atualizados.')});
- get('save').onclick=()=>{if(!S||S.match){status('Finalize a partida ou inicie uma carreira primeiro.');return}const slot=Number(get('slot').value),row=rows.find(x=>Number(x.slot)===slot);if(row&&!confirm('Substituir o save do slot '+slot+' (revisão '+row.revision+')? A carreira local não será apagada.'))return;run(async()=>{const q=wt8Integrity(S);if(q.errors.length)throw Error('Carreira com erros de integridade: '+q.errors.slice(0,3).join('; '));const snapshot=structuredClone(S);if(new Blob([JSON.stringify(snapshot)]).size>9000000)throw Error('Carreira maior que o limite de nuvem. Exporte localmente.');const title=(team().name+' · '+snapshot.season).slice(0,100);const result=await client.save(slot,title,snapshot,row?Number(row.revision):null);rows=rows.filter(x=>Number(x.slot)!==slot).concat(result);status('Salvo na nuvem · slot '+slot+' · revisão '+result.revision+'.')})};
- get('load').onclick=()=>{if(S?.match){status('Finalize a partida antes de restaurar.');return}const slot=Number(get('slot').value);if(S&&!confirm('Restaurar este slot substituirá a carreira aberta. Uma cópia local será exportada primeiro. Continuar?'))return;run(async()=>{const row=await client.load(slot);const x=row.payload;if(!x||x.version!==1||x.realOnly!==true||!x.groups||!Array.isArray(x.history)||!Object.hasOwn(formations,x.formation)||wt8Integrity(x).errors.length)throw Error('Save incompatível ou inválido.');const old=S;if(old)download('worldtouch-backup-before-cloud.json',old);await restore(new Blob([JSON.stringify(x)],{type:'application/json'}));if(S===old)throw Error('Não foi possível restaurar; carreira atual preservada.');status('Carreira restaurada do slot '+slot+'.');dialog.close()})};
+ get('save').onclick=()=>{if(!S||S.match){status('Finalize a partida ou inicie uma carreira primeiro.');return}const slot=Number(get('slot').value),row=rows.find(x=>Number(x.slot)===slot);if(row&&!confirm('Substituir o save do slot '+slot+' (revisão '+row.revision+')? A carreira local não será apagada.'))return;run(async()=>{const q=wt8Integrity(S);if(q.errors.length)throw Error('Carreira com erros de integridade: '+q.errors.slice(0,3).join('; '));const snapshot=structuredClone(S);const packed=await wtPackSave(snapshot);const title=(team().name+' · '+snapshot.season).slice(0,100);const result=await client.save(slot,title,packed,row?Number(row.revision):null);rows=rows.filter(x=>Number(x.slot)!==slot).concat(result);status('Salvo na nuvem · slot '+slot+' · revisão '+result.revision+'.')})};
+ get('load').onclick=()=>{if(S?.match){status('Finalize a partida antes de restaurar.');return}const slot=Number(get('slot').value);if(S&&!confirm('Restaurar este slot substituirá a carreira aberta. Uma cópia local será exportada primeiro. Continuar?'))return;run(async()=>{const row=await client.load(slot);const x=await wtUnpackSave(row.payload);if(!x||x.version!==1||x.realOnly!==true||!x.groups||!Array.isArray(x.history)||!Object.hasOwn(formations,x.formation)||wt8Integrity(x).errors.length)throw Error('Save incompatível ou inválido.');const old=S;if(old)download('worldtouch-backup-before-cloud.json',old);await restore(new Blob([JSON.stringify(x)],{type:'application/json'}));if(S===old)throw Error('Não foi possível restaurar; carreira atual preservada.');status('Carreira restaurada do slot '+slot+'.');dialog.close()})};
  if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){history.replaceState(null,'',location.pathname+location.search);status('Se confirmou seu e-mail, entre na sua conta.');}
  paint();
  return {open};
