@@ -1,0 +1,17 @@
+# WORLDTOUCH — modo pessoal local
+
+1. Baixe a branch worldtouch-2-rebuild (Code → Download ZIP) e extraia.
+2. No Windows, abra JOGAR_LOCAL.bat. O navegador abrirá http://127.0.0.1:8765/. Mantenha a janela do servidor aberta.
+3. Para atualizar, exporte a carreira, substitua os arquivos do programa e use o mesmo endereço local. Não limpe os dados do site.
+
+O servidor usa exclusivamente loopback IPv4, serve apenas index.html e não oferece upload, acesso a outros arquivos, conta ou compartilhamento público. Não precisa instalar Python, Node ou Ollama. O sincronizador de dados precisa de internet; a simulação usa a base local. O inicializador não foi executado em uma máquina Windows nesta sessão.
+
+## Packs gráficos privados
+
+No menu Universo → Packs gráficos (ou na configuração da carreira em Dados), escolha Escudos ou Rostos. Extraia o RAR antes de selecionar a pasta. As imagens são redimensionadas para até 384 px, convertidas e armazenadas separadamente em IndexedDB, com limite de 160 MB otimizado. Não são incluídas nos saves nem enviadas ao GitHub. Use somente imagens cujo uso pessoal seja permitido.
+
+O importador aceita PNG, JPEG, WebP e GIF, reconhecendo nome exato e ID interno do WORLDTOUCH. Para packs com números de Football Manager, não existe correspondência automática segura sem uma tabela de equivalência. Exporte o catálogo de entidades na tela gráfica para montar worldtouch-map.json na pasta das imagens:
+
+    {"club":{"12345.png":"ID_EXATO_DO_CLUBE"},"player":{"67890.png":"ID_EXATO_DO_ATLETA"}}
+
+Os números são exemplos fictícios. Associações individuais também podem ser feitas no jogo. A biblioteca não contém o Megapack TCM27: o RAR de 3,89 GB não pôde ser extraído neste ambiente. A correspondência automática de IDs do Football Manager depende de uma fonte de mapeamento verificável.
