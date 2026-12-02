@@ -21,6 +21,8 @@ jobs:
           node tests/roster-import.cjs
           node tests/extended-career.cjs
           node tests/world-youth.cjs
+          node tests/dynamics-broadcast.cjs
+          node tests/free-agents.cjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
