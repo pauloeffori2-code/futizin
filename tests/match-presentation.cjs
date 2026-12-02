@@ -1,0 +1,8 @@
+// Match presentation regression: simulated DOM, no browser GPU or external data.
+const fs=require('node:fs');
+const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const js=html.split('<script>')[1].split('</script>')[0].replace(/bootWorld\(\);\s*$/,'');
+const nodes=new Map();function get(id){if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',value:'',style:{},classList:{toggle(){},add(){},remove(){}},querySelector(){return null},insertAdjacentHTML(){},showModal(){this.open=true},close(){this.open=false}});return nodes.get(id)};const doc={getElementById:get,querySelectorAll:()=>[]};
+const probe="\nreturn (()=>{save=()=>{};notify=()=>{};base=f3seed(base);create(base.clubs.find(c=>c.league==='Brasileirão Série D').id);init2();w7Init();wt8Init();let errors=[];for(let [id] of navs){try{page=id;render()}catch(e){errors.push(id+': '+e.message)}}page='match';autoLine();start();let m=S.match;for(let v of ['pitch','perspective','3d','text']){try{b2view(v);render()}catch(e){errors.push(v+': '+e.message)}}quick();page='replay3';render();let replay=c2().replays3[0];if(replay.frames.length!==46)errors.push('replay '+replay.frames.length);if(errors.length)throw Error(errors.join(';'));return {screens:navs.length,modes:4,replayFrames:replay.frames.length,integrity:wt8Integrity(S).errors}})();";
+const result=new Function('localStorage','document','structuredClone','clearInterval','setInterval',js+'\n'+probe)({getItem:()=>null,setItem:()=>{},removeItem:()=>{}},doc,globalThis.structuredClone,()=>{},()=>0);console.log(JSON.stringify(result,null,2));
