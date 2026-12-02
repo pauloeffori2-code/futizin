@@ -977,4 +977,49 @@ function md4report(){let r=S.history[0];if(!r)return '';let rows=Object.entries(
 const md4match=match;match=function(){let h=md4match();if(S.match){let m=S.match,sp=w7Spatial(m),pos=z3possession(m);return '<section class="card md4-live"><div class="flex between"><span class="eyebrow">WORLDTOUCH LIVE</span><span class="pill">'+(m.minute>=44&&m.minute<=48&&!gameTimer?'INTERVALO / PAUSA':gameTimer?'AO VIVO':'PAUSADO')+'</span></div><div class="md4-bar"><i style="width:'+pos+'%"></i></div><p class="md4-caption">Posse '+pos+'% × '+(100-pos)+'% · passes '+sp.pass[0]+' × '+sp.pass[1]+' · escanteios '+sp.corners[0]+' × '+sp.corners[1]+'</p></section>'+h}return md4brief()+h+md4report()};
 const md4tick=tick;tick=function(){let m=S.match,was=!!gameTimer,before=m?.minute||0;md4tick();if(m&&S.match===m&&was&&before<45&&m.minute>=45&&!m.halfPause4){m.halfPause4=true;pauseForSelect();gameEvent(m,'Intervalo — a transmissão foi pausada.');save();render()}};
 
+
+/* Local roster import: atomic preview, source metadata, conservative identity matching. */
+let db5preview=null,db5status='',db5busy=false;
+function db5date(v){let s=String(v||'').trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';let d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s?s:''}
+function db5key(p){let d=db5date(p.realStats?.Nascimento);return d?plain(p.name)+'|'+d:''}
+function db5coverage(b){let map=new Map(b.clubs.map(c=>[c.id,{club:c,count:0,gk:0}]));for(let p of b.players){let a=map.get(p.clubId);if(!a||p.generated)continue;a.count++;if(p.pos==='GOL')a.gk++}return [...map.values()]}
+function db5stage(b,rows){
+ if(!rows.length||rows.length>100000)throw Error('CSV vazio ou acima de 100 mil linhas.');
+ let clubs=new Map(b.clubs.map(c=>[c.id,c])),ps=new Map(b.players.map(p=>[p.id,{...p}])),idx=new Map(),names=new Map(),seen=new Set(),touched=new Set(),inserted=0,updated=0,moves=0,errors=[];
+ function index(map,k,id){if(!k)return;if(!map.has(k))map.set(k,new Set());map.get(k).add(id)}
+ function keys(p){return [p.qid?'q:'+p.qid:'',p.fmId?'fm:'+p.fmId:'',db5key(p)?'dob:'+db5key(p):''].filter(Boolean)}
+ function put(p){for(let k of keys(p))index(idx,k,p.id);index(names,plain(p.name),p.id)}
+ for(let p of ps.values())put(p);
+ for(let i=0;i<rows.length;i++){try{let r=rows[i],id=String(r.source_id||'').trim(),clubId=String(r.club_id||'').trim(),name=String(r.name||'').trim(),pos=String(r.position||'').trim().toUpperCase(),dob=db5date(r.birth_date),src=String(r.source||'').trim(),date=db5date(r.source_date),q=String(r.qid||'').trim(),fmId=String(r.fm_id||'').trim();
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{1,100}$/.test(id)||!clubs.has(clubId)||!name||name.length>180||!positions.includes(pos)||!dob||!src||src.length>350||!date||date>new Date().toISOString().slice(0,10)||q&&!/^Q[1-9]\d*$/.test(q)||fmId&&!/^\d+$/.test(fmId))throw Error('ID, clube, nome, posição, nascimento ou fonte/data inválidos.');
+ let age=Number(date.slice(0,4))-Number(dob.slice(0,4))-(date.slice(5)<dob.slice(5)?1:0);if(age<15||age>60)throw Error('Idade fora do intervalo 15–60.');
+ let scoped='local-roster:'+id,candidates=new Set();if(ps.has(scoped))candidates.add(scoped);if(ps.has(id))candidates.add(id);for(let k of [q?'q:'+q:'',fmId?'fm:'+fmId:'','dob:'+plain(name)+'|'+dob])for(let v of idx.get(k)||[])candidates.add(v);
+ if(candidates.size>1)throw Error('Identidade ambígua.');let old=ps.get([...candidates][0]);
+ if(old){if(old.generated||plain(old.name)!==plain(name)||old.qid&&q&&old.qid!==q||old.fmId&&fmId&&String(old.fmId)!==fmId||db5key(old)&&db5key(old)!==plain(name)+'|'+dob)throw Error('Identidade existente incompatível.');if(old.rosterSourceDate&&old.rosterSourceDate>date)throw Error('Fonte mais antiga que o registro existente.')}
+ else if([...names.get(plain(name))||[]].some(k=>!db5key(ps.get(k))))throw Error('Homônimo sem nascimento conhecido; revise o ID.');
+ let key=old?.id||scoped;if(seen.has(key))throw Error('Atleta repetido no CSV.');seen.add(key);let c=clubs.get(clubId),ovr=old?.ovr??clamp(Math.round(c.rating-6),35,95),potential=old?.potential??clamp(ovr+Math.max(0,26-age),ovr,99);
+ let p={...old,id:key,clubId,name,pos,age,ovr,potential,value:old?.value??Math.round(Math.max(50000,(ovr-35)**2*9000)),...(q?{qid:q}:{}),...(fmId?{fmId}:{}),rosterSourceDate:date,realStats:{...old?.realStats,Fonte:src,'Data da fonte':date,Nascimento:dob,'ID na fonte':id,'Observação':'Identidade importada localmente; atributos e valores estimados.'}};
+ if(old){updated++;if(old.clubId!==clubId){moves++;touched.add(old.clubId)}}else inserted++;
+ ps.set(key,p);put(p);touched.add(clubId);
+ }catch(e){if(errors.length<20)errors.push('Linha '+(i+2)+': '+e.message)}}
+ if(errors.length)throw Error(errors.join(' | '));
+ let next={...b,partialUniverse:true,players:[...ps.values()]},groups=new Map();for(let a of db5coverage(next)){let k=leagueKey(a.club);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(a)}
+ next.coverage=[...groups].map(([k,a])=>{let c=a[0].club,old=(b.coverage||[]).find(r=>r.country+'|'+r.league===k);return {...old,country:c.country,league:c.league,code:c.leagueCode||old?.code,season:c.sourceSeason||old?.season||'Não especificada',clubs:a.length,players:a.reduce((s,x)=>s+x.count,0),status:'Identidades importadas; cobertura parcial',missing:a.filter(x=>x.count<16||!x.gk).map(x=>x.club.name)}});
+ return {next:x2validate(next),inserted,updated,moves,clubs:touched.size,rows:rows.length,original:b};
+}
+function db5download(name,rows){g3download(name,new Blob(['\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))}
+function db5clubs(){db5download('worldtouch-clubes.csv',[['club_id','name','country','league'],...base.clubs.map(c=>[c.id,c.name,c.country,c.league])])}
+function db5template(){db5download('worldtouch-elencos-modelo.csv',[['source_id','club_id','name','position','birth_date','source','source_date','qid','fm_id']])}
+async function db5read(file){if(!file||S||syncBusy||db5busy)return;db5busy=true;db5preview=null;try{if(file.size>40000000)throw Error('Arquivo acima de 40 MB.');db5preview=db5stage(base,f4csv(await file.text()));db5status='Prévia validada. Nenhum dado foi alterado.'}catch(e){db5status=e.message}finally{db5busy=false;if(!S)setup()}}
+async function db5apply(){let p=db5preview;if(!p||S||syncBusy||db5busy)return;if(p.original!==base){db5preview=null;db5status='A base mudou. Reimporte o CSV.';setup();return}db5busy=true;syncBusy=true;try{await storeWorld('base',p.next);base=p.next;db5preview=null;draft2.offers={};d2save();db5status='Gravado: '+p.inserted+' novos, '+p.updated+' atualizados, '+p.moves+' mudanças de clube. Saves preservados.'}catch(e){db5status='Falha na gravação: '+e.message+'. Base anterior preservada.'}finally{db5busy=false;syncBusy=false;if(!S)setup()}}
+function db5cancel(){db5preview=null;db5status='Prévia descartada.';setup()}
+function db5panel(){let a=db5coverage(base),empty=a.filter(x=>!x.count).length,low=a.filter(x=>x.count<16||!x.gk),p=db5preview;return '<section class="card spaced"><div class="eyebrow">CENTRAL DE DADOS · IMPORTAÇÃO LOCAL</div><h2>Elencos reais e cobertura</h2><div class="grid spaced">'+stat('Clubes sem atletas',empty)+stat('Clubes com lacunas',low.length)+stat('Identidades importadas',base.players.length)+'</div><p class="muted">CSV UTF-8 separado por vírgulas. Use IDs dos clubes do jogo e IDs de atletas com prefixo da fonte, posições GOL/ZAG/LE/LD/VOL/MC/MEI/PE/PD/ATA e datas AAAA-MM-DD. Use dados autorizados. Arquivo local; saves não são modificados.</p><div class="flex spaced"><button onclick="db5clubs()">Baixar IDs dos clubes</button><button onclick="db5template()">Baixar modelo CSV</button></div><label>Selecionar elencos</label><input type="file" accept=".csv,text/csv" onchange="db5read(this.files[0])" '+(syncBusy||db5busy?'disabled':'')+'>'+(db5status?'<p class="notice spaced">'+esc(db5status)+'</p>':'')+(p?'<div class="card spaced"><h3>Revisar antes de gravar</h3><p>'+p.rows+' linhas · '+p.inserted+' novos · '+p.updated+' atualizados · '+p.moves+' mudanças de clube · '+p.clubs+' clubes afetados</p><div class="flex"><button class="primary" onclick="db5apply()">Confirmar importação</button><button onclick="db5cancel()">Descartar</button></div></div>':'')+'<details class="spaced"><summary>Clubes com menos de 16 atletas ou sem goleiro ('+low.length+')</summary><div class="scroll"><table class="table"><thead><tr><th>Clube</th><th>Liga</th><th>Atletas</th><th>GOL</th></tr></thead><tbody>'+low.map(x=>'<tr><td>'+esc(x.club.name)+'</td><td>'+esc(x.club.league)+'</td><td>'+x.count+'</td><td>'+x.gk+'</td></tr>').join('')+'</tbody></table></div></details></section>'}
+const db5setup=setup;setup=function(){db5setup();let el=$('app')?.querySelector?.('.wt2-intro');if(el)el.insertAdjacentHTML('afterend',db5panel())};
+/* Never delete a player from another league merely on a name match. */
+a3combine=function(previous,next){
+ let keys=new Set(next.clubs.map(leagueKey)),codes=new Set(next.clubs.map(c=>c.leagueCode).filter(Boolean)),old=previous.clubs.filter(c=>!keys.has(leagueKey(c))&&(!c.leagueCode||!codes.has(c.leagueCode))),ids=new Set(old.map(c=>c.id)),nextIds=new Set(next.players.map(p=>p.id)),nextQ=new Set(next.players.map(p=>p.qid).filter(Boolean)),nextBirth=new Set(next.players.map(db5key).filter(Boolean));
+ let prior=previous.players.filter(p=>ids.has(p.clubId)&&!nextIds.has(p.id)&&!(p.qid&&nextQ.has(p.qid))&&!(db5key(p)&&nextBirth.has(db5key(p))));
+ return x2validate({...next,partialUniverse:true,clubs:[...next.clubs,...old],players:[...next.players,...prior],coverage:[...(next.coverage||[]),...(previous.coverage||[]).filter(r=>!keys.has(r.country+'|'+r.league)&&(!r.code||!codes.has(r.code)))]})
+};
+
 bootWorld();</script></body></html>
