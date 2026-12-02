@@ -501,4 +501,29 @@ const c2oldRender=render;render=function(){if(S){c2();if(C2PAGES[page]){let want
 for(let [key,label] of [['campus2','Mapa'],['training2','Treinamento'],['academy2','Base'],['kit2','Vestiário'],['staff2','Comissão'],['life2','Vida pessoal'],['phone2','Celular']])navs.push([key,wt2Icon(key)+label]);
 navs.sort((a,b)=>{let keys=['home','campus2','squad','tactics','training2','academy2','kit2','staff2','market','match','institution','calendar7','life2','phone2','table','cups','world7'],x=keys.indexOf(a[0]),y=keys.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y)});
 
+
+/* WT2 coaching career: club mobility and coherent state */
+function c2jobState(){let w=c2();w.jobs??=[];w.jobHistory??=[];w.clubState??={};w.lastJobRound??=-99;return w}
+function c2jobOffers(){
+ let w=c2jobState();if(w.mode!=='professional'||S.world7.mode!=='Treinador'||S.match||w.elapsed<8)return [];
+ let current=w7Club(S.clubId),elo=current.elo,confidence=S.board,rep=S.institution.reputation,score=rep+5*w.license+Math.min(15,w.elapsed/4);
+ if(confidence<35||w.elapsed-w.lastJobRound<8)return w.jobs;
+ let list=S.clubs.filter(c=>c.id!==S.clubId&&roster(c.id).length>=16&&roster(c.id).filter(p=>p.pos==='GOL').length>=1).map(c=>({c,n:w7Club(c.id)})).filter(({c,n})=>n.elo<=elo+25+score*1.1&&n.elo>=elo-150).sort((a,b)=>b.n.elo-a.n.elo);
+ let pool=list.slice(0,Math.min(10,list.length)),chosen=[];while(pool.length&&chosen.length<3){let idx=rand(0,pool.length-1);let {c,n}=pool.splice(idx,1)[0];chosen.push({id:c.id,season:S.season,round:S.round,salary:Math.max(w.salary+500,Math.round((c.rating||60)*220*(1+w.license*.08))),elo:Math.round(n.elo),until:w.elapsed+8})}
+ w.jobs=chosen;w.lastJobRound=w.elapsed;return chosen;
+}
+function c2acceptJob(id){
+ let w=c2jobState(),offer=w.jobs.find(x=>x.id===id&&x.until>=w.elapsed),dest=club(id);
+ if(!offer||!dest||S.match||w.mode!=='professional'||S.world7.mode!=='Treinador'||id===S.clubId||roster(id).length<16)return notify('Proposta indisponível.');
+ let old=team(),from=old.id,source=w7Club(from),target=w7Club(id),coach=S.institution.coach,career=S.institution.career;
+ source.cash=S.budget;source.rep=S.institution.reputation;source.fans=S.institution.fans;source.coach='Técnico interino';source.confidence=55;
+ w.clubState[from]={institution:structuredClone(S.institution),sponsor:w.sponsor,academy:w.academy,academyYear:w.academyYear,staff:w.staff,training:w.training};
+ let st=w.clubState[id];S.clubId=id;S.budget=target.cash;S.board=65;S.institution=st?.institution||{facility:target.facility||2,academy:2,scouting:2,reputation:target.rep,fans:target.fans,sponsor:target.sponsor||0,coach,ledger:[],titles:target.titles||0,career:[]};S.institution.coach=coach;S.institution.career=career;S.focus=[];S.scouted={};S.roles={};S.setters={penalty:'',free:'',corner:''};S.formation='4-3-3';S.mentality='Equilibrada';S.press='Normal';
+ w.sponsor=st?.sponsor||null;w.academy=st?.academy||[];w.academyYear=st?.academyYear||0;w.staff=st?.staff||{assistant:1,medical:1};w.training=st?.training||'Normal';w.study='';w.salary=offer.salary;w.contractUntil=S.season+1;w.jobHistory.push({season:S.season,round:S.round,from,to:id,fromName:old.name,toName:dest.name,salary:w.salary});w.jobs=[];w.lastJobRound=w.elapsed;target.coach=coach;target.confidence=65;w7News(coach+' assume '+dest.name,'Ex-treinador de '+old.name,'Diretoria');c2msg('Diretoria','Novo contrato assinado com '+dest.name+'.');c2fill();autoLine();page='home';save();render();
+}
+function c2jobsPage(){let w=c2jobState(),jobs=w.jobs.filter(x=>x.until>=w.elapsed);return heading('Progressão profissional','Mercado de treinadores','Ofertas dependem de desempenho, experiência e reputação dos clubes.')+'<div class="card"><h2>Propostas de emprego</h2><p class="muted">'+(w.mode!=='professional'?'Mercado de treinadores disponível para a carreira profissional.':w.elapsed<8?'Primeiras propostas a partir de oito rodadas trabalhadas.':'Propostas avaliadas em ciclos de oito rodadas. Não são garantidas.')+'</p>'+jobs.map(o=>{let c=club(o.id);return c?'<div class="event flex between">'+crest(c)+'<div style="flex:1"><b>'+esc(c.name)+'</b><p class="small muted">'+esc(c.league)+' · '+money(o.salary)+'/rodada · Elo '+o.elo+'</p></div><button data-id="'+esc(o.id)+'" onclick="if(confirm(\'Aceitar a proposta e deixar o clube atual?\'))c2acceptJob(this.dataset.id)" '+(S.match?'disabled':'')+'>Aceitar proposta</button></div>':''}).join('')+'<h3 class="spaced">Histórico profissional</h3>'+(w.jobHistory.map(x=>'<div class="event">'+x.season+'/R'+x.round+' · '+esc(x.fromName)+' → '+esc(x.toName)+' · '+money(x.salary)+'/rodada</div>').join('')||'<p class="muted">Nenhuma mudança de clube registrada.</p>')+'</div>'}
+const c2jobTick=c2tick;c2tick=function(){let w=c2jobState(),before=w.elapsed;c2jobTick();if(w.elapsed!==before&&w.elapsed>=8&&w.elapsed%8===0){let prev=w.lastJobRound,offers=c2jobOffers();if(offers.length&&w.lastJobRound!==prev)c2msg('Agente','Você recebeu '+offers.length+' propostas de emprego. Consulte o mercado de treinadores.')}};
+C2PAGES.jobs2=c2jobsPage;navs.push(['jobs2',wt2Icon('institution')+'Carreira']);
+const c2lifeOld=c2life;c2life=function(){return c2lifeOld()+'<div class="card spaced"><h2>Mercado de treinadores</h2><p>Propostas de emprego, clubes anteriores e progressão profissional.</p><button onclick="nav(\'jobs2\')">Ver carreira</button></div>'};C2PAGES.life2=c2life;
+
 bootWorld();</script></body></html>
