@@ -25,3 +25,13 @@ Priorizar testes ponta a ponta em navegador, dados reais e atualizações autori
 - Importação de elencos por temporada efetivamente disponível (calendário anual ou europeu), QID, idade calculada e preservação de ligas anteriores; fonte externa não foi validada ao vivo. A base inicial continua com 312 clubes, 12 ligas e 380 registros importados.
 - Inicializador JOGAR_LOCAL.bat e servidor PowerShell restrito a loopback 127.0.0.1:8765, sem dependências externas instaláveis. O modo local foi escolhido por solicitação do usuário, sem nova publicação Vercel. O inicializador e a importação real de imagens ainda exigem teste no Windows/navegador.
 - Testes de associação, XML, contraoferta, assinatura única, parcelas, empréstimo, renovação e seleção de temporada aprovados no motor JS; regressão determinística de temporada: 115 avanços, 312 clubes, 6918 jogadores ao final, 6 acessos e 0 erros de integridade. Não é validação ponta a ponta de navegador.
+
+
+## Ciclo de continuidade — objetivos, saves e dados FPL
+
+- Metas da diretoria (posição, reserva financeira, minutos sub-21), revisão a cada quatro compromissos, bônus anual idempotente, ofertas de reconstrução em clubes menores quando confiança baixa; sem demissão forçada.
+- Biblioteca de até oito saves independentes, exportação/importação, atualização e exclusão confirmadas, armazenamento local separado das imagens.
+- Backup gráfico binário WTG, validação de cabeçalho e tamanho, reconciliação conservadora por ID, QID ou nome exato + país/data de nascimento; conflitos preservados.
+- Alternativa gratuita para FPL: fonte direta e fallback CSV 2026/27 do repositório de Vaastav Anand, com crédito, sem redistribuir os CSVs. Teste com arquivo efetivamente obtido: 672 registros, 20 clubes, 25–43 atletas por clube; 312 clubes preservados no universo. O jogo tenta atualizar no primeiro acesso local sem carreira ativa e sem FPL, sujeito a internet, CORS e armazenamento. Não é feed ao vivo garantido. Os valores/OVR são estimados. Os arquivos de dados não foram incorporados à base offline inicial.
+- Teste de 32 telas com DOM simulado, uma partida com elenco FPL importado, regressão de 115 avanços e 0 erros de integridade. Testes locais: node tests/worldtouch2.cjs e node tests/local-features.cjs. Ainda não se trata de teste visual em navegador ou execução Windows real.
+- Pendências: cruzamento integral FM IDs, imagens físicas TCM/DF11, fonte mundial de elencos, realismo visual e 3D, testes de navegador. Sem nova publicação Vercel; preservar modo pessoal/local e main.
