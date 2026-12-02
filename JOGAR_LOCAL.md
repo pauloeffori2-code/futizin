@@ -42,3 +42,8 @@ Elencos → Vestiário: papéis, satisfação, valorização e pedidos individua
 Elencos → Uniformes: cores principais e alternativas da transmissão 3D, independentes dos packs gráficos. Partidas → Estádio 3D: modelos low-poly e cinco câmeras. Cores, estádios e anatomia são estilizados; sem promessa de fidelidade física ou reprodução do uniforme real.
 
 Na configuração inicial, o sincronizador OpenFootballBase e o novo importador de catálogo JSON apresentam prévia, preservam IDs de clubes e atletas reconhecidos, mantêm registros ausentes na fonte e evitam sobrescrever vínculos com data mais recente. A rede e o provedor podem impedir a sincronização; o jogo continua local. Nenhum save existente é atualizado automaticamente.
+
+
+## Planejamento de contratos e memória da carreira
+
+A inicialização não atualiza FPL automaticamente. Use os controles de sincronização somente quando desejar atualizar a base. Mercado → Fim de contrato permite reservar um plano de recrutamento (não um contrato garantido) para até 12 alvos; a assinatura só ocorre na virada se o jogador estiver livre e as condições forem aceitas. Temporada → Dossiês de temporada registra o elenco final, resultados, finanças e trajetória individual, com exportação JSON. Saves antigos passam a registrar somente as próximas temporadas concluídas.
