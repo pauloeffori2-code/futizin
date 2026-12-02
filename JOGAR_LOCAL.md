@@ -47,3 +47,8 @@ Na configuração inicial, o sincronizador OpenFootballBase e o novo importador 
 ## Planejamento de contratos e memória da carreira
 
 A inicialização não atualiza FPL automaticamente. Use os controles de sincronização somente quando desejar atualizar a base. Mercado → Fim de contrato permite reservar um plano de recrutamento (não um contrato garantido) para até 12 alvos; a assinatura só ocorre na virada se o jogador estiver livre e as condições forem aceitas. Temporada → Dossiês de temporada registra o elenco final, resultados, finanças e trajetória individual, com exportação JSON. Saves antigos passam a registrar somente as próximas temporadas concluídas.
+
+
+## Catálogo offline 2.2
+
+Uma nova carreira já inclui 1.203 clubes, 65 campeonatos e 21.838 registros importados sem usar API ou internet. Todos os clubes das Séries A–D brasileiras têm algum jogador real registrado. O catálogo não equivale a elencos contratuais atuais e ainda contém lacunas; GER completa o número de jogadores quando necessário. Carreiras existentes são preservadas, não substituídas pela base inicial nova.
