@@ -20,6 +20,7 @@ jobs:
           node tests/match-presentation.cjs
           node tests/roster-import.cjs
           node tests/extended-career.cjs
+          node tests/world-youth.cjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
