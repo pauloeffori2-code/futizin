@@ -34,3 +34,11 @@ Elencos provisórios e atletas GER são simulados. A cada temporada há uma entr
 Copas de países diferentes são simuladas simultaneamente, assim como copas continentais de regiões distintas. Novas carreiras e a próxima temporada dos saves existentes passam a usar o calendário compacto; fases em andamento não são reescritas. O motor não reproduz todas as datas e os regulamentos oficiais.
 
 O jogo é somente para uso pessoal em localhost. O GitHub armazena o código de desenvolvimento, não os saves ou imagens; a visibilidade do repositório deve ser ajustada pelo proprietário se quiser restringir o código.
+
+## Vestiário, atletas livres e apresentação das partidas
+
+Elencos → Vestiário: papéis, satisfação, valorização e pedidos individuais por oportunidades. O treinador pode prometer minutos, recusar ou disponibilizar o atleta. Promessas têm prazo e efeito na moral. Mercado → Sem clube: atletas com contratos vencidos podem ser contratados sem taxa de transferência, mas com luvas, comissão e salário. As regras de prorrogação emergencial protegem o mínimo de 20 atletas e dois goleiros no encerramento da época; não são regras oficiais. O último clube de um atleta livre é mantido somente como vínculo histórico interno.
+
+Elencos → Uniformes: cores principais e alternativas da transmissão 3D, independentes dos packs gráficos. Partidas → Estádio 3D: modelos low-poly e cinco câmeras. Cores, estádios e anatomia são estilizados; sem promessa de fidelidade física ou reprodução do uniforme real.
+
+Na configuração inicial, o sincronizador OpenFootballBase e o novo importador de catálogo JSON apresentam prévia, preservam IDs de clubes e atletas reconhecidos, mantêm registros ausentes na fonte e evitam sobrescrever vínculos com data mais recente. A rede e o provedor podem impedir a sincronização; o jogo continua local. Nenhum save existente é atualizado automaticamente.
