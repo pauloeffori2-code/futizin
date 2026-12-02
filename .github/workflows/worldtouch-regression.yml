@@ -1,0 +1,33 @@
+name: WorldTouch local regression
+on:
+  push:
+    branches: [worldtouch-2-rebuild]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/worldtouch2.cjs
+          node tests/local-features.cjs
+          node tests/match-presentation.cjs
+          node tests/roster-import.cjs
+          node tests/extended-career.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-smoke.cjs
