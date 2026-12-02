@@ -15,3 +15,7 @@ O importador aceita PNG, JPEG, WebP e GIF, reconhecendo nome exato e ID interno 
     {"club":{"12345.png":"ID_EXATO_DO_CLUBE"},"player":{"67890.png":"ID_EXATO_DO_ATLETA"}}
 
 Os números são exemplos fictícios. Associações individuais também podem ser feitas no jogo. A biblioteca não contém o Megapack TCM27: o RAR de 3,89 GB não pôde ser extraído neste ambiente. A correspondência automática de IDs do Football Manager depende de uma fonte de mapeamento verificável.
+
+### Alternativa para packs Football Manager
+
+Coloque uma lista `fm-names.txt` com uma linha `ID - Nome` por entidade na pasta escolhida. Se houver `config.xml` do pack, o jogo lê as associações de arquivo para ID. Também reconhece arquivos numéricos e prefixos TCM com o mapa ID/nome. Só nomes únicos coincidentes são importados; conflitos e variantes ambíguas ficam sem associação. O site oficial TCM tem um Logo Checker; listas com nomes de clubes podem ajudar na correspondência. Não é necessário enviar o arquivo de imagens ao servidor.
