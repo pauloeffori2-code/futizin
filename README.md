@@ -1,6 +1,6 @@
 # WORLDTOUCH 2.0 — edição pessoal local
 
-Esta branch é a reconstrução em desenvolvimento. A branch main e a versão online anterior não são alteradas.
+Jogo exclusivamente pessoal e local, para um único usuário. Não há versão online de jogo, hospedagem, contas ou multiplayer previstos. O GitHub é usado somente para versionar o código-fonte; o repositório está público e deve ser tornado privado pelo proprietário se desejar restringir o acesso ao código.
 
 ## Jogar no Windows
 
@@ -8,15 +8,15 @@ Baixe a branch `worldtouch-2-rebuild` como ZIP, extraia e execute `JOGAR_LOCAL.b
 
 ## Universo e dados
 
-- Base offline inicial: 450 clubes em 19 campeonatos, 876 identidades de atletas importadas. Outros atletas são gerados na carreira e identificados como GER; não representam futebolistas reais.
-- Inglaterra, Brasil (Séries A–D), Espanha, Alemanha, Itália, França, Portugal, Países Baixos, Escócia, Turquia, Suíça, Grécia, República Tcheca e Argentina (duas divisões).
-- As listas da Copa do Mundo de 2026 fornecem 496 registros de vínculos históricos com clubes; não são elencos completos nem transferências verificadas em tempo real. Os 380 registros iniciais são o recorte original da Premier League.
+- Base offline inicial: 774 clubes em 36 campeonatos de 25 países, 1.097 identidades de atletas importadas. Outros atletas são gerados na carreira e identificados como GER; não representam futebolistas reais.
+- Inglaterra, Brasil (Séries A–D), Espanha, Alemanha, Itália, França, Portugal, Países Baixos, Escócia, Turquia, Suíça, Grécia, República Tcheca Argentina (duas divisões), Estados Unidos/Canadá (MLS), México, Japão, Arábia Saudita, Coreia do Sul, Austrália/Nova Zelândia (A-League), África do Sul, Egito, Marrocos, Colômbia e Chile. As divisões inglesas, alemãs, espanhola e francesa foram ampliadas. País é a associação da liga, não necessariamente a sede de todos os clubes.
+- As listas da Copa do Mundo de 2026 fornecem 717 registros de vínculos históricos com clubes; não são elencos completos nem transferências verificadas em tempo real. Os 380 registros iniciais são o recorte original da Premier League.
 - Fontes: OpenFootball (dados de calendários de domínio público), CBF (listas factuais), [OpenFootball World Cup](https://github.com/openfootball/worldcup.json), [OpenFootballBase](https://florentfougeres.github.io/OpenFootballBase/) e FPL sob demanda. Argentina: [futbol-argentino-data](https://github.com/rhinoah/futbol-argentino-data) / Wikipedia em espanhol, CC BY-SA 4.0; veja [DATA_SOURCES.md](DATA_SOURCES.md).
 - Importação local CSV/JSON, prévia, controle de identidade e cobertura. Base inicial e carreiras salvas ficam separadas. Os elencos e as regras oficiais ainda não estão completos; resultados, atributos, preços, salários e notícias são simulados.
 
 ## Sistemas
 
-Carreira profissional com propostas de clubes menores; modo livre com escolha de clube e caixa; calendário, copas, acesso/rebaixamento simplificado, mercado, negociação e contratos, categorias de base, treino, scouting com missões e relatórios, tesouraria e projeções, carreira pessoal, estádio WebGL experimental com fallback 2D, quatro câmeras, replays, substituições, modo jogador/híbrido, oito slots de saves locais e biblioteca gráfica privada.
+Carreira profissional com propostas de clubes menores; modo livre com escolha de clube e caixa; calendário, copas, acesso/rebaixamento simplificado, mercado, negociação e contratos, academias Sub-20 persistentes para todos os clubes, promoção e renovação de atletas artificiais, copas nacionais/continentais em paralelo, treino, scouting com missões e relatórios, tesouraria e projeções, carreira pessoal, estádio WebGL experimental com fallback 2D, quatro câmeras, replays, substituições, modo jogador/híbrido, oito slots de saves locais e biblioteca gráfica privada.
 
 ## Testes
 
@@ -28,6 +28,7 @@ node tests/local-features.cjs
 node tests/match-presentation.cjs
 node tests/roster-import.cjs
 node tests/extended-career.cjs
+node tests/world-youth.cjs
 ```
 
 Teste real de navegador opcional: `npm install --no-save playwright`, `npx playwright install chromium`, `node tests/browser-smoke.cjs`. O workflow da branch executa regressões sem publicar o jogo. Testes em JS/DOM simulado foram executados; a execução Chromium ainda precisa ser confirmada. Consulte [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) para resultados e pendências.
