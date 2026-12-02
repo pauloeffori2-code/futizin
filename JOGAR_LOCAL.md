@@ -26,3 +26,11 @@ Coloque uma lista `fm-names.txt` com uma linha `ID - Nome` por entidade na pasta
 Na tela inicial, use Elencos reais e cobertura. Exporte os IDs dos clubes e o modelo CSV; informe identidade, posição, nascimento, fonte e data. QID e FM ID são opcionais. A prévia não altera a base; confirme para gravar. Os IDs FM explícitos também podem ligar os arquivos dos packs sem a lista fm-names.txt, desde que não haja conflito. Dados da carreira ativa não são substituídos.
 
 Mercado → Planejamento: missões de scouting com duração e filtros, relatório e profundidade por posição. Escritório → Tesouraria: entradas e saídas por rodada, projeções, parcelas e metas consultivas. Central → Calendário: avanço de 1, 3, 5 ou 10 rodadas, com escalação automática, pausa por insuficiência de elenco e sem troca automática de temporada.
+
+## Academias e calendário mundial
+
+Elencos provisórios e atletas GER são simulados. A cada temporada há uma entrada limitada de jovens em todas as academias, com evolução por participação no Sub-20, promoção ao profissional e desligamento na idade-limite. Não se inventam atletas reais. A promoção manual preserva ao menos onze jovens e um goleiro; não há reposição infinita durante a mesma temporada.
+
+Copas de países diferentes são simuladas simultaneamente, assim como copas continentais de regiões distintas. Novas carreiras e a próxima temporada dos saves existentes passam a usar o calendário compacto; fases em andamento não são reescritas. O motor não reproduz todas as datas e os regulamentos oficiais.
+
+O jogo é somente para uso pessoal em localhost. O GitHub armazena o código de desenvolvimento, não os saves ou imagens; a visibilidade do repositório deve ser ajustada pelo proprietário se quiser restringir o código.
