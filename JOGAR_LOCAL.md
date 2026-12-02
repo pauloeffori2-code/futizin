@@ -19,3 +19,10 @@ Os números são exemplos fictícios. Associações individuais também podem se
 ### Alternativa para packs Football Manager
 
 Coloque uma lista `fm-names.txt` com uma linha `ID - Nome` por entidade na pasta escolhida. Se houver `config.xml` do pack, o jogo lê as associações de arquivo para ID. Também reconhece arquivos numéricos e prefixos TCM com o mapa ID/nome. Só nomes únicos coincidentes são importados; conflitos e variantes ambíguas ficam sem associação. O site oficial TCM tem um Logo Checker; listas com nomes de clubes podem ajudar na correspondência. Não é necessário enviar o arquivo de imagens ao servidor.
+
+
+## Importar elencos e novos sistemas
+
+Na tela inicial, use Elencos reais e cobertura. Exporte os IDs dos clubes e o modelo CSV; informe identidade, posição, nascimento, fonte e data. QID e FM ID são opcionais. A prévia não altera a base; confirme para gravar. Os IDs FM explícitos também podem ligar os arquivos dos packs sem a lista fm-names.txt, desde que não haja conflito. Dados da carreira ativa não são substituídos.
+
+Mercado → Planejamento: missões de scouting com duração e filtros, relatório e profundidade por posição. Escritório → Tesouraria: entradas e saídas por rodada, projeções, parcelas e metas consultivas. Central → Calendário: avanço de 1, 3, 5 ou 10 rodadas, com escalação automática, pausa por insuficiência de elenco e sem troca automática de temporada.
