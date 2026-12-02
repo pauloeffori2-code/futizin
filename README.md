@@ -18,6 +18,10 @@ Baixe a branch `worldtouch-2-rebuild` como ZIP, extraia e execute `JOGAR_LOCAL.b
 
 Carreira profissional com propostas de clubes menores; modo livre com escolha de clube e caixa; calendário, copas, acesso/rebaixamento simplificado, mercado, negociação, contratos, atletas livres, vestiário e valorização dinâmica, academias Sub-20 persistentes para todos os clubes, promoção e renovação de atletas artificiais, copas nacionais/continentais em paralelo, treino, scouting com missões e relatórios, tesouraria e projeções, carreira pessoal, estádio WebGL experimental com fallback 2D, cinco câmeras, replays, substituições, modo jogador/híbrido, oito slots de saves locais e biblioteca gráfica privada.
 
+## Atualização local 2.1
+
+O jogo inicia sem sincronizar FPL automaticamente. Atualize as fontes apenas pelos botões de importação. Mercado → Fim de contrato: planeje até 12 alvos por clube para a próxima temporada, com previsão de salário e custo inicial; só assina se o atleta ficar livre e as condições ainda forem válidas. Temporada → Dossiês de temporada: histórico do treinador, resultados, finanças, títulos e evolução dos atletas, com exportação JSON. Os registros começam após esta atualização.
+
 ## Testes
 
 Node.js 18+ (somente para desenvolvimento):
@@ -31,6 +35,7 @@ node tests/extended-career.cjs
 node tests/world-youth.cjs
 node tests/dynamics-broadcast.cjs
 node tests/free-agents.cjs
+node tests/season-dossiers.cjs
 ```
 
 Teste real de navegador opcional: `npm install --no-save playwright`, `npx playwright install chromium`, `node tests/browser-smoke.cjs`. O workflow da branch executa regressões sem publicar o jogo. Testes em JS/DOM simulado foram executados; a execução Chromium ainda precisa ser confirmada. Consulte [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) para resultados e pendências.
