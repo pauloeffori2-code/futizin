@@ -16,3 +16,12 @@ A base de atletas reais não é completa, e a sincronização externa não foi v
 ## Próximo trabalho
 
 Priorizar testes ponta a ponta em navegador, dados reais e atualizações autorizadas, economia/mercado/contratos, carreira com objetivos e consequências, animações e ambientes, calendário e regulamentos específicos, qualidade de arte e validação de saves de longo prazo. Trabalhar na branch worldtouch-2-rebuild.
+
+## Ciclo seguinte — gráficos pessoais, negociações e execução local
+
+- Biblioteca gráfica privada: importação de pastas PNG/JPG/WebP/GIF, associações manuais e por nomes únicos, IDs internos e mapa JSON; armazenamento IndexedDB independente do save, limite de 160 MB otimizado, sem upload.
+- Suporte a config.xml de Football Manager e fm-names.txt (ID - Nome), com preferência para variantes normais e bloqueio de ambiguidades. TCM27 de 3,89 GB não foi extraído nem distribuído. As imagens ainda não estão associadas; o mapa de nomes/IDs depende de dados verificáveis. Rostos exigem pack separado quando não incluídos.
+- Central de negociações com contrapropostas, bloqueio de proposta muito baixa, aceite separado da assinatura, taxa, salário, luvas, comissão, parcelas, revenda, empréstimos, renovações, lista de vendas e contrapropostas de compradores. Painel de caixa, dívida, recebíveis e obrigações.
+- Importação de elencos por temporada efetivamente disponível (calendário anual ou europeu), QID, idade calculada e preservação de ligas anteriores; fonte externa não foi validada ao vivo. A base inicial continua com 312 clubes, 12 ligas e 380 registros importados.
+- Inicializador JOGAR_LOCAL.bat e servidor PowerShell restrito a loopback 127.0.0.1:8765, sem dependências externas instaláveis. O modo local foi escolhido por solicitação do usuário, sem nova publicação Vercel. O inicializador e a importação real de imagens ainda exigem teste no Windows/navegador.
+- Testes de associação, XML, contraoferta, assinatura única, parcelas, empréstimo, renovação e seleção de temporada aprovados no motor JS; regressão determinística de temporada: 115 avanços, 312 clubes, 6918 jogadores ao final, 6 acessos e 0 erros de integridade. Não é validação ponta a ponta de navegador.
