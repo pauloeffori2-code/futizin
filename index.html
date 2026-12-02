@@ -1142,4 +1142,31 @@ function fn6page(){
 }
 C2PAGES.treasury6=fn6page;navs.push(['treasury6',wt2Icon('institution')+'Tesouraria']);N2GROUPS.find(g=>g[0]==='Escritório')[1].push('treasury6');
 
+
+/* Calendar batch advance, explicit opt-in, no automatic season rollover or forfeits. */
+let sim6job=null,sim6message='';
+function sim6step(allowCup=false){
+ if(!S||S.match||S.world7.mode==='Jogador')return {ok:false,reason:'Encerre a partida ou mude para o modo treinador.'};
+ if(S.round>=S.world5.leagueWeeks&&!allowCup)return {ok:false,reason:'Pausa na fase de copas ou seleções.'};
+ if(S.round>=ownRounds().length||S.round>=v6ClubEnd())return {ok:false,reason:'Fim dos compromissos de clubes. Avance manualmente.'};
+ if(fixture()&&v6Shortage(S.clubId))return {ok:false,reason:'Elenco insuficiente. Ajuste a escalação manualmente.'};
+ let round=S.round,season=S.season,oldRender=render,oldSave=save,oldNotify=notify,oldId=S.clubId;
+ try{render=()=>{};save=()=>{};notify=()=>{};if(fixture()){autoLine();quick()}else bye()}
+ finally{render=oldRender;save=oldSave;notify=oldNotify}
+ if(S.clubId!==oldId||S.season!==season||S.round!==round+1||S.match){save();return {ok:false,reason:'Avanço interrompido por mudança de estado. Revise o calendário.'}}
+ save();return {ok:true,round:S.round}
+}
+function sim6stop(){if(sim6job)sim6job.stop=true;sim6message='Interrupção solicitada; nenhuma nova rodada será iniciada.';if(S&&page==='calendar7')render()}
+function sim6run(count,allowCup=false){
+ if(sim6job||!S||S.match||![1,3,5,10].includes(count)||S.world7.mode==='Jogador')return;
+ let job=sim6job={count,done:0,club:S.clubId,season:S.season,stop:false,allowCup:!!allowCup};sim6message='Simulando…';render();
+ const next=()=>{if(sim6job!==job)return;
+  if(job.stop||!S||page!=='calendar7'||S.clubId!==job.club||S.season!==job.season){sim6message='Avanço interrompido após '+job.done+' rodada(s).';sim6job=null;if(S&&page==='calendar7')render();return}
+  try{let r=sim6step(job.allowCup);if(!r.ok){sim6message=r.reason+' · '+job.done+' rodada(s) concluída(s).';sim6job=null;render();return}job.done++;sim6message=job.done+' de '+job.count+' rodada(s) concluída(s).';if(job.done>=job.count){sim6job=null;render();return}render();setTimeout(next,60)}
+  catch(e){sim6job=null;sim6message='Simulação interrompida: '+e.message;save();render()}
+ };setTimeout(next,30)
+}
+const sim6calendar=C2PAGES.calendar7||w7Calendar;function sim6panel(){let job=sim6job;return '<section class="card spaced"><div class="eyebrow">AVANÇO RÁPIDO</div><h2>Simular agenda</h2><p class="muted">Escalação automática e motor normal. Não avança uma temporada inteira, não dá W.O. automaticamente por falta de atletas e para se você sair do calendário.</p><div class="flex spaced">'+[1,3,5,10].map(n=>'<button onclick="sim6run('+n+',$(\'sim6cup\').checked)" '+(job||S.match||S.world7.mode==='Jogador'?'disabled':'')+'>'+n+' rodada'+(n>1?'s':'')+'</button>').join('')+(job?'<button onclick="sim6stop()">Interromper</button>':'')+'</div><label><input type="checkbox" id="sim6cup" '+(job?.allowCup?'checked':'')+' '+(job?'disabled':'')+'> Permitir jogos de copas (não inclui seleções)</label><p class="notice spaced">'+esc(sim6message||'Escolha quantas rodadas avançar.')+'</p>'+(job?'<progress max="'+job.count+'" value="'+job.done+'"></progress>':'')+'</section>'}
+C2PAGES.calendar7=function(){return sim6panel()+sim6calendar()};
+
 bootWorld();</script></body></html>
