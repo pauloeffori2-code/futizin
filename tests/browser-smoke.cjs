@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'||req.url==='/index.h
   await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   let page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.dismiss());
   await page.goto(url);
-  await page.waitForFunction(()=>typeof base!=='undefined'&&base.clubs.length===774,{},{timeout:60000});
+  await page.waitForFunction(()=>typeof base!=='undefined'&&base.clubs.length===1203,{},{timeout:60000});
   await page.locator('.wt2-mode').filter({hasText:'Modo livre'}).click();
   const select=page.locator('select[onchange*="d2change"]').first();
   await select.selectOption('Argentina|Primera Nacional');
@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{if(req.url==='/'||req.url==='/index.h
   await page.locator('#d2signed').check();
   await page.getByRole('button',{name:'Assinar e iniciar'}).click();
   await page.locator('#view').waitFor({state:'visible'});
-  assert.equal(await page.evaluate(()=>S.clubs.length),774);
+  assert.equal(await page.evaluate(()=>S.clubs.length),1203);
   await page.evaluate(()=>nav('recruit6'));
   await page.getByRole('heading',{name:'Planejamento de elenco'}).waitFor();
   await page.locator('#sc6policy').selectOption('Importados');
@@ -51,12 +51,12 @@ const server=http.createServer((req,res)=>{if(req.url==='/'||req.url==='/index.h
   await page.getByRole('button',{name:'1 rodada',exact:true}).click();
   await page.waitForFunction(()=>S.round===2&&sim6job===null,{},{timeout:60000});
   assert.equal(await page.evaluate(()=>sc6state().missions[0].status),'Concluída');
-  assert.equal(await page.evaluate(()=>Object.keys(y7state().clubs).length),774);
+  assert.equal(await page.evaluate(()=>Object.keys(y7state().clubs).length),1203);
   await page.evaluate(()=>saveQueue);
   await page.reload();await page.locator('#view').waitFor({state:'visible'});
   assert.equal(await page.evaluate(()=>S.round),2);
   assert.equal(await page.evaluate(()=>wt8Integrity(S).errors.length),0);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({ok:true,clubs:774,round:2,renderer,errors},null,2));
+  console.log(JSON.stringify({ok:true,clubs:1203,round:2,renderer,errors},null,2));
  }finally{if(browser)await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
