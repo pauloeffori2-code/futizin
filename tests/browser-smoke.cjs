@@ -1,0 +1,60 @@
+// Optional actual-browser smoke test. Requires Playwright only for development.
+// npm install --no-save playwright && npx playwright install chromium
+const { chromium }=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'));
+const server=http.createServer((req,res)=>{if(req.url==='/'||req.url==='/index.html'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)}else{res.writeHead(404);res.end()}});
+(async()=>{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ let browser,errors=[];
+ try{
+  const port=server.address().port,url='http://127.0.0.1:'+port;
+  browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+  let context=await browser.newContext({viewport:{width:1440,height:900}});
+  await context.addInitScript(()=>localStorage.setItem('wt2-fpl-first-sync',new Date().toISOString().slice(0,10)));
+  await context.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+  let page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.dismiss());
+  await page.goto(url);
+  await page.locator('.wt2-mode').filter({hasText:'Modo livre'}).click();
+  const select=page.locator('select[onchange*="d2change"]').first();
+  await select.selectOption('Argentina|Primera Nacional');
+  assert.equal(await page.locator('.clubbtn').count(),36);
+  await page.locator('.clubbtn').first().click();
+  await page.locator('input[placeholder="Seu nome"]').fill('Teste local');
+  await page.locator('#d2signed').check();
+  await page.getByRole('button',{name:'Assinar e iniciar'}).click();
+  await page.locator('#view').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>S.clubs.length),450);
+  await page.evaluate(()=>nav('recruit6'));
+  await page.getByRole('heading',{name:'Planejamento de elenco'}).waitFor();
+  await page.locator('#sc6policy').selectOption('Importados');
+  await page.locator('#sc6budget').fill('10000000');
+  await page.getByRole('button',{name:'Despachar observadores'}).click();
+  assert.equal(await page.evaluate(()=>sc6state().missions.length),1);
+  await page.evaluate(()=>nav('treasury6'));
+  await page.getByRole('heading',{name:'Tesouraria',exact:true}).waitFor();
+  await page.locator('#fn6fee').fill('100000');
+  await page.getByRole('button',{name:'Recalcular projeção'}).click();
+  assert.equal(await page.evaluate(()=>fn6fee),100000);
+  await page.evaluate(()=>nav('match'));
+  await page.getByRole('button',{name:'Estádio 3D',exact:true}).click();
+  await page.evaluate(()=>start());
+  await page.locator('#z3host').waitFor();
+  const renderer=await page.locator('#z3host canvas').count()?'WebGL':'fallback SVG';
+  await page.getByRole('button',{name:'Simular restante'}).click({timeout:30000});
+  await page.waitForFunction(()=>S.round===1&&S.match===null,{},{timeout:60000});
+  await page.evaluate(()=>nav('replay3'));
+  await page.getByRole('heading',{name:'Replays',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>c2().replays3[0].frames.length),46);
+  await page.evaluate(()=>nav('calendar7'));
+  await page.getByRole('button',{name:'1 rodada',exact:true}).click();
+  await page.waitForFunction(()=>S.round===2&&sim6job===null,{},{timeout:60000});
+  assert.equal(await page.evaluate(()=>sc6state().missions[0].status),'Concluída');
+  await page.evaluate(()=>saveQueue);
+  await page.reload();await page.locator('#view').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>S.round),2);
+  assert.equal(await page.evaluate(()=>wt8Integrity(S).errors.length),0);
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({ok:true,clubs:450,round:2,renderer,errors},null,2));
+ }finally{if(browser)await browser.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
