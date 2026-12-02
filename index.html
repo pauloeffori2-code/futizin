@@ -914,12 +914,16 @@ function z3cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-
 function z3dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
 function z3unit(a){let n=Math.hypot(...a)||1;return a.map(v=>v/n)}
 function z3camera(mode){return mode==='end'?[125,52,1]:mode==='wide'?[90,77,112]:mode==='top'?[0,154,.1]:[0,75,112]}
-function z3mesh(frame,mode,aspect=16/9){let pos=[],colors=[],eye=z3camera(mode),forward=z3unit(eye.map(x=>-x)),right=z3unit(z3cross(forward,[0,1,0])),up=z3cross(right,forward),f=1/Math.tan(38*Math.PI/360),near=1,far=400;
+function z3mesh(frame,mode,aspect=16/9){let pos=[],colors=[],target=mode==='follow'?[(frame.ball[0]-50)*.65,0,(frame.ball[1]-50)*.42]:[0,0,0],eye=mode==='follow'?[target[0]+8,37,target[2]+64]:z3camera(mode),forward=z3unit(target.map((v,i)=>v-eye[i])),right=z3unit(z3cross(forward,[0,1,0])),up=z3cross(right,forward),f=1/Math.tan(38*Math.PI/360),near=1,far=400;
  function vertex(v,c){let d=v.map((x,i)=>x-eye[i]),depth=z3dot(d,forward);pos.push(z3dot(d,right)*f/aspect,z3dot(d,up)*f,(far+near)/(far-near)*depth-2*far*near/(far-near),depth);colors.push(...c)}
  function tri(a,b,c,color){for(let v of [a,b,c])vertex(v,color)}
  function quad(a,b,c,d,color){tri(a,b,c,color);tri(a,c,d,color)}
  function box(x,y,z,w,h,d,c){let a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,t=y+h,shade=k=>c.map(v=>v*k);quad([a,t,l],[b,t,l],[b,t,r],[a,t,r],shade(1));quad([a,y,l],[a,t,l],[a,t,r],[a,y,r],shade(.72));quad([b,y,l],[b,y,r],[b,t,r],[b,t,l],shade(.86));quad([a,y,l],[b,y,l],[b,t,l],[a,t,l],shade(.8));quad([a,y,r],[a,t,r],[b,t,r],[b,y,r],shade(.94))}
  function ground(x,z,w,d,y,color){quad([x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],color)}
+
+ function ellipse(x,y,z,rx,ry,rz,c,steps=10,bands=6){for(let j=0;j<bands;j++){let a=-Math.PI/2+j*Math.PI/bands,b=-Math.PI/2+(j+1)*Math.PI/bands;for(let i=0;i<steps;i++){let u=i*2*Math.PI/steps,v=(i+1)*2*Math.PI/steps,pt=(t,k)=>[x+rx*Math.cos(t)*Math.cos(k),y+ry*Math.sin(t),z+rz*Math.cos(t)*Math.sin(k)],shade=.68+.25*Math.max(0,Math.cos(u-.8))+.07*(j/bands),col=c.map(t=>t*shade);quad(pt(a,u),pt(a,v),pt(b,v),pt(b,u),col)}}}
+ function limb(a,b,r1,r2,c,steps=8){let axis=z3unit(b.map((v,i)=>v-a[i])),u=z3unit(z3cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=z3cross(axis,u);for(let i=0;i<steps;i++){let t=i*2*Math.PI/steps,k=(i+1)*2*Math.PI/steps,pt=(p,r,t)=>p.map((x,j)=>x+r*(u[j]*Math.cos(t)+v[j]*Math.sin(t))),col=c.map(x=>x*(.72+.28*Math.max(0,Math.cos(t-.8))));quad(pt(a,r1,t),pt(a,r1,k),pt(b,r2,k),pt(b,r2,t),col)}}
+
  const white=[.88,.92,.88];ground(0,0,160,122,-.3,[.18,.24,.28]);ground(0,0,110,73,0,[.09,.33,.18]);
  for(let i=0;i<10;i++)ground(-47.25+i*10.5,0,10.5,68,.03,i%2?[.18,.45,.25]:[.15,.40,.22]);
  function line(x1,z1,x2,z2,width=.23,y=.07,color=white){let dx=x2-x1,dz=z2-z1,n=Math.hypot(dx,dz)||1,a=-dz/n*width/2,b=dx/n*width/2;quad([x1+a,y,z1+b],[x2+a,y,z2+b],[x2-a,y,z2-b],[x1-a,y,z1-b],color)}
@@ -928,8 +932,18 @@ function z3mesh(frame,mode,aspect=16/9){let pos=[],colors=[],eye=z3camera(mode),
  for(let j=0;j<9;j++)box(x+d*2,0,-3.66+j*.915,.025,2.1,.025,[.57,.65,.68]);for(let j=0;j<6;j++)box(x+d*2,j*.4,0,.025,.025,7.32,[.57,.65,.68]);}
  for(let z of [-34,34])line(-52.5,z,52.5,z);line(0,-34,0,34);for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;line(9.15*Math.cos(a),9.15*Math.sin(a),9.15*Math.cos(b),9.15*Math.sin(b))}ground(0,0,.5,.5,.09,white);
  for(let tier=0;tier<5;tier++){let y=tier*1.65,z=42+tier*3.1,x=62+tier*3.1,c=tier%2?[.32,.40,.50]:[.23,.29,.39];for(let k of [-1,1]){box(0,y,k*z,126+tier*6,1.65,3.15,c);box(k*x,y,0,3.15,1.65,83+tier*5,c);for(let i=-24;i<=24;i++){let t=((i+24)*13+tier*9)%5,cc=[[.64,.72,.78],[.24,.33,.46],[.75,.48,.34],[.41,.53,.60],[.32,.40,.54]][t];box(i*2.4,y+1.65,k*z,.7,.55,.7,cc)}}}
- for(let [id,side,px,py,num,gk] of frame.players){let x=(px-50)*1.05,z=(py-50)*.68,c=gk?[.93,.72,.16]:side?[.88,.16,.29]:[.88,.92,.98],short=side?[.35,.08,.14]:[.14,.25,.46],skin=[.72,.47,.32];box(x,.03,z,.62,.05,.54,[.05,.16,.09]);for(let q of [-1,1]){box(x+q*.15,.04,z,.20,.53,.23,short);box(x+q*.15,0,z+.05,.22,.12,.35,[.08,.09,.11]);box(x+q*.40,.65,z,.19,.47,.19,c)}box(x,.54,z,.57,.31,.37,short);box(x,.84,z,.64,.53,.42,c);box(x,1.37,z,.37,.38,.36,skin);box(x,1.72,z,.39,.09,.37,[.19,.12,.09])}
- let bx=(frame.ball[0]-50)*1.05,bz=(frame.ball[1]-50)*.68;box(bx,.05,bz,.42,.42,.42,[.98,.98,.97]);box(bx,.43,bz,.17,.025,.18,[.13,.15,.17]);return {pos,colors}
+
+ // Floodlight towers, dugouts, technical area and animated low-poly silhouettes.
+ for(let x of [-72,72])for(let z of [-47,47]){box(x,0,z,.65,23,.65,[.42,.46,.50]);box(x,22.4,z,5.7,1.2,1.0,[.18,.23,.29]);for(let i=-2;i<=2;i++)box(x+i*.95,22.7,z-.55,.72,.60,.1,[.98,.96,.78])}
+ for(let x of [-16,16]){box(x,.05,37,12,.3,2.8,[.22,.26,.29]);box(x,2.05,38.1,12,.18,2.6,[.27,.39,.48]);for(let j=0;j<8;j++)box(x-4.9+j*1.4,.35,38.2,.8,.75,.7,[.24,.35,.44]);line(x-6,35.5,x+6,35.5,.15,.1)}
+ for(let [id,side,px,py,num,gk] of frame.players){
+ let x=(px-50)*1.05,z=(py-50)*.68,kits=frame.kits||['#dfe8f1','#b32542'],c=gk?vx8rgb(side?'#36c9c0':'#edbd36'):vx8rgb(kits[side]),short=c.map(v=>v*.52),skin=[[.73,.49,.34],[.57,.35,.22],[.37,.23,.17],[.88,.68,.52]][w7Hash(id)%4],hair=[[.13,.09,.07],[.24,.16,.09],[.36,.24,.13]][w7Hash(id+'hair')%3],dir=side?-1:1,phase=Math.sin(frame.minute*.9+w7Hash(id)%17),swing=phase*.14;
+ ground(x,z,.65,.48,.04,[.08,.24,.13]);let hip=[x,.90,z],neck=[x+dir*.06,1.48,z],head=[x+dir*.075,1.67,z];limb(hip,neck,.25,.30,c);ellipse(x,.84,z,.25,.16,.22,short,8,4);
+ for(let j of [-1,1]){let leg=[x,.80,z+j*.12],knee=[x+dir*j*swing,.43,z+j*.14],foot=[x+dir*j*swing*.85,.08,z+j*.14];limb(leg,knee,.112,.082,short,7);limb(knee,foot,.081,.065,c,7);ellipse(foot[0]+dir*.07,.065,foot[2],.15,.07,.085,[.08,.09,.11],8,4);let shoulder=[x+dir*.04,1.40,z+j*.29],elbow=[x-dir*j*swing,1.16,z+j*.38],hand=[x+dir*.07,1.02,z+j*.38];limb(shoulder,elbow,.092,.07,c,7);limb(elbow,hand,.068,.047,skin,7);ellipse(hand[0],hand[1],hand[2],.06,.07,.06,skin,6,4)}
+ ellipse(...head,.18,.22,.17,skin,10,6);ellipse(head[0]-.04*dir,head[1]+.13,head[2],.179,.10,.169,hair,10,4)
+ }
+ let bx=(frame.ball[0]-50)*1.05,bz=(frame.ball[1]-50)*.68;ground(bx,bz,.4,.4,.04,[.07,.20,.12]);ellipse(bx,.25,bz,.21,.21,.21,[.96,.97,.96],12,8);ellipse(bx+.06,.42,bz,.08,.025,.09,[.11,.13,.15],8,4);return {pos,colors}
+
 }
 let z3gl=null,z3canvas=null,z3program=null,z3buffers=null,z3failed=false;
 function z3init(){if(z3failed)return false;if(z3gl)return true;try{z3canvas=document.createElement('canvas');z3canvas.className='z3-canvas';z3canvas.width=960;z3canvas.height=540;let gl=z3canvas.getContext('webgl',{alpha:false,antialias:true});if(!gl)throw Error('WebGL indisponível');const shader=(type,src)=>{let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh};let program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec4 a_position; attribute vec3 a_color; varying vec3 v_color; void main(){gl_Position=a_position;v_color=a_color;}'));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 v_color; void main(){gl_FragColor=vec4(v_color,1.0);}'));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));z3gl=gl;z3program=program;z3buffers=[gl.createBuffer(),gl.createBuffer()];z3canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();z3failed=true;z3gl=null;render()});return true}catch(e){z3failed=true;return false}}
@@ -1324,5 +1338,19 @@ function db8show(){let p=db8preview;if(!p)return '';let c=p.counts;return '<sect
 async function db8confirm(){let p=db8preview;if(!p||S||syncBusy||p.original!==base)return notify('Prévia desatualizada. Importe novamente.');syncBusy=true;try{await storeWorld('base',p.next);base=p.next;draft2.offers={};d2save();db8preview=null;db8status='Base gravada: '+base.clubs.length+' clubes · '+base.players.length+' identidades.'}catch(e){db8status='Não foi possível gravar: '+e.message}finally{syncBusy=false;setup()}}
 async function db8local(file){if(!file||S||syncBusy)return;syncBusy=true;db8preview=null;try{if(file.size>100000000)throw Error('JSON acima de 100 MB.');let raw=JSON.parse(await file.text()),incoming=raw.elements&&raw.teams?fromFPL(raw):raw;db8preview=db8merge(base,x2validate({...incoming,partialUniverse:true}));db8status='Prévia pronta; confirme para gravar.'}catch(e){db8status='Importação recusada: '+e.message}finally{syncBusy=false;setup()}}
 const db8panel=db5panel;db5panel=function(){return db8panel()+'<section class="card spaced"><h2>Consolidar catálogo JSON</h2><p class="muted">Importe uma base WORLDTOUCH exportada ou catálogo compatível. Identidades e imagens já associadas são preservadas quando o clube/atleta é reconhecido.</p><input type="file" accept=".json,application/json" onchange="db8local(this.files[0])" '+(syncBusy?'disabled':'')+'>'+(db8status?'<p class="notice">'+esc(db8status)+'</p>':'')+'</section>'+db8show()};
+
+
+/* Match broadcast upgrade: club kits, low-poly players and live tactical camera. */
+const VX8PALETTES=['#dfe8f1','#b32542','#2152a3','#e6c047','#298952','#703ba8','#ec8e33','#242d3a'];
+function vx8hex(s){return /^#[0-9a-f]{6}$/i.test(s||'')?s:null}
+function vx8rgb(s){return (vx8hex(s)||'#dde8ef').slice(1).match(/../g).map(x=>parseInt(x,16)/255)}
+function vx8distance(a,b){let x=vx8rgb(a),y=vx8rgb(b);return Math.hypot(...x.map((v,i)=>v-y[i]))}
+function vx8kit(c,away=false){let w=c2();w.kits8??={};let custom=w.kits8[c.id],home=vx8hex(custom?.home)||vx8hex(c.color)||VX8PALETTES[w7Hash(c.id)%VX8PALETTES.length],alt=vx8hex(custom?.away)||(vx8distance(home,'#e7ebf0')>.75?'#e7ebf0':'#252e46');return away?alt:home}
+function vx8matchKits(h,a){let home=vx8kit(h),away=vx8kit(a);if(vx8distance(home,away)<.62)away=vx8kit(a,true);if(vx8distance(home,away)<.62)away=vx8distance(home,'#e8e9f2')>vx8distance(home,'#202638')?'#e8e9f2':'#202638';return [home,away]}
+const vx8snapshot=z3snapshot;z3snapshot=function(m){let q=vx8snapshot(m),h=club(m.home),a=club(m.away);q.kits=vx8matchKits(h,a);q.clubs=[h.name,a.name];q.stadium=clamp(w7Club(h.id).stadium,1000,200000);q.fans=w7Club(h.id).fans;q.ballOwner=m.ball.owner||null;q.weather=m.weather||'Normal';return q};
+function vx8setkit(){let a=vx8hex($('vx8home')?.value),b=vx8hex($('vx8away')?.value);if(!a||!b||vx8distance(a,b)<.4)return notify('Escolha duas cores distinguíveis.');let w=c2();w.kits8??={};w.kits8[S.clubId]={home:a,away:b};save();render()}
+const vx8kitpage=C2PAGES.kit2;C2PAGES.kit2=function(){return vx8kitpage()+'<section class="card spaced"><h2>Cores da transmissão</h2><p class="muted">Personalize as cores das camisas em 3D. Se não houver cor de fonte conhecida, o jogo escolhe uma paleta simulada; não é reprodução de uniforme oficial.</p><div class="split"><div><label>Uniforme principal</label><input id="vx8home" type="color" value="'+vx8kit(team())+'"></div><div><label>Uniforme alternativo</label><input id="vx8away" type="color" value="'+vx8kit(team(),true)+'"></div></div><button class="primary spaced" onclick="vx8setkit()">Salvar cores</button></section>'};
+const vx8cam=z3cam;z3cam=function(v){if(v==='follow'){c2().camera3=v;save();render()}else vx8cam(v)};
+const vx8cams=z3cams;z3cams=function(){return vx8cams().replace('</select>','<option value="follow" '+(c2().camera3==='follow'?'selected':'')+'>Acompanhar a bola</option></select>')};
 
 bootWorld();</script></body></html>
