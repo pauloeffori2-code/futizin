@@ -1,0 +1,190 @@
+{
+  "release": "2026-12-07T04:35:09+00:00",
+  "source": "IMPORTADO · OpenFootballBase · release data-1.38.2 · 2026-12-07T04:35:09+00:00 · Wikipedia CC BY-SA 4.0 e Wikidata CC0; vínculos comunitários, não oficiais; atributos de jogo simulados. ",
+  "clubs": 368,
+  "players": 10515,
+  "leagues": 18,
+  "coverage": [
+    {
+      "code": "ENG-PL",
+      "country": "Inglaterra",
+      "league": "Premier League",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 20,
+      "players": 573,
+      "missing": []
+    },
+    {
+      "code": "ENG-CH",
+      "country": "Inglaterra",
+      "league": "Championship",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 24,
+      "players": 670,
+      "missing": []
+    },
+    {
+      "code": "ESP-LL",
+      "country": "Espanha",
+      "league": "La Liga",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 20,
+      "players": 518,
+      "missing": []
+    },
+    {
+      "code": "ESP-SD",
+      "country": "Espanha",
+      "league": "Segunda División",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 22,
+      "players": 589,
+      "missing": []
+    },
+    {
+      "code": "ITA-SA",
+      "country": "Itália",
+      "league": "Serie A",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 20,
+      "players": 589,
+      "missing": []
+    },
+    {
+      "code": "ITA-SB",
+      "country": "Itália",
+      "league": "Serie B",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 20,
+      "players": 605,
+      "missing": []
+    },
+    {
+      "code": "DEU-BL",
+      "country": "Alemanha",
+      "league": "Bundesliga",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 524,
+      "missing": []
+    },
+    {
+      "code": "DEU-B2",
+      "country": "Alemanha",
+      "league": "2. Bundesliga",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 519,
+      "missing": []
+    },
+    {
+      "code": "FRA-L1",
+      "country": "França",
+      "league": "Ligue 1",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 529,
+      "missing": []
+    },
+    {
+      "code": "FRA-L2",
+      "country": "França",
+      "league": "Ligue 2",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 476,
+      "missing": []
+    },
+    {
+      "code": "BEL-PL",
+      "country": "Bélgica",
+      "league": "Pro League",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 490,
+      "missing": []
+    },
+    {
+      "code": "PRT-PL",
+      "country": "Portugal",
+      "league": "Primeira Liga",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 523,
+      "missing": []
+    },
+    {
+      "code": "NLD-ED",
+      "country": "Países Baixos",
+      "league": "Eredivisie",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 472,
+      "missing": []
+    },
+    {
+      "code": "TUR-SL",
+      "country": "Turquia",
+      "league": "Süper Lig",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 508,
+      "missing": []
+    },
+    {
+      "code": "USA-MLS",
+      "country": "Estados Unidos",
+      "league": "MLS",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 30,
+      "players": 846,
+      "missing": []
+    },
+    {
+      "code": "SAU-PL",
+      "country": "Arábia Saudita",
+      "league": "Saudi Pro League",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 18,
+      "players": 575,
+      "missing": []
+    },
+    {
+      "code": "BRA-SA",
+      "country": "Brasil",
+      "league": "Brasileirão Série A",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 20,
+      "players": 651,
+      "missing": []
+    },
+    {
+      "code": "ARG-PD",
+      "country": "Argentina",
+      "league": "Primera División",
+      "season": "2026/27",
+      "status": "carregada",
+      "clubs": 30,
+      "players": 858,
+      "missing": []
+    }
+  ],
+  "catalogued": 368
+}
