@@ -1,7 +1,8 @@
 // Generate a genuinely standalone HTML file from the game's own normalization logic.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const input=process.argv[2]||'world-rows.json', target=process.argv[3]||'index.html';
-const html=fs.readFileSync(target,'utf8');
+const template=process.argv[4]||'src/worldtouch.html';
+const html=fs.readFileSync(template,'utf8');
 const start='// WT_EMBEDDED_DATA_START',end='// WT_EMBEDDED_DATA_END';
 assert.equal(html.split(start).length,2);assert.equal(html.split(end).length,2);
 const clean=html.slice(0,html.indexOf(start)+start.length)+'\n'+html.slice(html.indexOf(end));

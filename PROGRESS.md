@@ -12,3 +12,6 @@
 - A geração rejeita clubes sem XI válido e não inventa jogadores; plantéis com menos de 16 são sinalizados. Clubes de ligas não liberadas ficam no catálogo de cobertura.
 - O workflow deve gerar o HTML, JSON importável e relatório com os totais reais. Não declarar cobertura mundial concluída antes da execução bem-sucedida e de testes no navegador.
 - Saves existentes preservados; não alterar uma carreira com a base nova.
+
+- Execução 47892976844 concluída: 18 ligas, 368 clubes e 10.515 atletas reais na distribuição HTML. Relatório em data/coverage.json. O teste estrutural passou; validação Chromium offline adicionada em seguida.
+- Fonte de desenvolvimento separada em src/worldtouch.html; index.html é o produto gerado. Não editar o produto gerado manualmente.

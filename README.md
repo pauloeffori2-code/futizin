@@ -1,3 +1,15 @@
+# WORLDTOUCH — edição offline
+
+Abra [index.html](./index.html) baixado do repositório em Chrome/Edge. A base é incorporada ao arquivo, sem servidor ou API obrigatória. Para obter o arquivo, use o botão Download raw file no GitHub ou baixe o ZIP do repositório.
+
+**Base de 07/12/2026:** 18 ligas, 368 clubes e 10.515 atletas de clubes; 48 listas nacionais separadas. Dados de elencos: [OpenFootballBase-Data data-1.38.2](https://github.com/florentfougeres/OpenFootballBase-Data/releases/tag/data-1.38.2), Wikipedia CC BY-SA 4.0 e Wikidata CC0. O arquivo [data/coverage.json](data/coverage.json) contém os números verificados. Atributos, finanças e resultados são simulados. Não é uma cobertura mundial completa; divisões e clubes fora desse recorte ainda faltam.
+
+## Desenvolvimento
+
+Edite `src/worldtouch.html`, não o HTML gerado. O workflow `offline-world.yml` verifica hashes, normaliza a distribuição, testa e gera `index.html` e JSON importável. Para reproduzir localmente com Python 3.12 e Node 22: `pip install pyarrow==19.0.1`, `python tools/build-world.py`, `node tools/embed-world.cjs`. A geração requer internet uma vez; o jogo não. Saves antigos não são substituídos pela base nova.
+
+## Histórico da versão 0.8
+
 # WORLDTOUCH — versão web 0.8
 
 [Versão online de testes](https://worldtouch.vercel.app/). Este repositório contém inicialmente o jogo standalone em `index.html`; a distribuição modular, servidor local e testes citados abaixo pertencem ao pacote de desenvolvimento 0.8 e ainda não foram migrados para este repositório.
