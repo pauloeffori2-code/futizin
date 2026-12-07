@@ -9,15 +9,15 @@ const code=clean.slice(clean.indexOf('<script>')+8,clean.lastIndexOf('</script>'
 const context=vm.createContext({console,structuredClone,localStorage:{getItem(){return null}},setTimeout,clearTimeout,setInterval,clearInterval});
 vm.runInContext(code,context,{filename:'index.html'});
 const run=expr=>vm.runInContext(expr,context);
-const rows=JSON.parse(fs.readFileSync(input,'utf8'));context.rows=rows;
-const data=run('buildWorld(rows.squads,rows.clubs,rows.birth,rows.manifest,BASE_SEED)');
+const rows=JSON.parse(fs.readFileSync(input,'utf8'));context.__wtInput=rows;
+const data=run('buildWorld(__wtInput.squads,__wtInput.clubs,__wtInput.birth,__wtInput.manifest,BASE_SEED)');
 assert.ok(data.clubs.length>20,'No additional playable clubs; existing HTML left intact');
 assert.ok(new Set(data.clubs.map(c=>c.country+'|'+c.league)).size>1,'No additional playable league');
 const counts=new Map();for(const p of data.players){assert.ok(p.realStats);let r=counts.get(p.clubId)||[];r.push(p);counts.set(p.clubId,r);}
 assert.equal(new Set(data.players.map(p=>p.id)).size,data.players.length);
 assert.equal(new Set(data.clubs.map(c=>c.id)).size,data.clubs.length);
 for(const c of data.clubs){const r=counts.get(c.id)||[];assert.ok(r.some(p=>p.pos==='GOL')&&r.filter(p=>p.pos!=='GOL').length>=10,c.name+' cannot field a team');}
-context.built=data;run('base=validBase(built)');
+context.__wtBuilt=data;run('base=validBase(__wtBuilt)');
 const serial=JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 const output=clean.replace(start+'\n'+end,()=>start+'\nbase='+serial+';\n'+end);
 assert.ok(output!==clean);new vm.Script(output.slice(output.indexOf('<script>')+8,output.lastIndexOf('</script>')));
